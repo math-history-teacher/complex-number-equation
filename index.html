@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>複素数と方程式 全章網羅マスター 完全版</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax -->
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] },
+            startup: { typeset: false }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: 'Helvetica Neue', Arial, sans-serif; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .math-text { font-size: 1.1rem; line-height: 1.6; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-3xl"></div>
+
+    <script>
+        // --- 教科書 第2章 複素数と方程式 全59問データ ---
+        const quizData = [
+            // ■ 複素数の計算 (1-10)
+            { question: "複素数 $-2-3i$ の実部と虚部をいえ。", options: ["実部: $-2$, 虚部: $-3$", "実部: $-2$, 虚部: $-3i$", "実部: $-3$, 虚部: $-2$", "実部: $2$, 虚部: $3$"], correctAnswer: "実部: $-2$, 虚部: $-3$", explanation: "複素数 $a+bi$ において、$a$を実部、$b$を虚部といいます。$i$は含みません。" },
+            { question: "複素数 $\\frac{-2+\\sqrt{5}i}{3}$ の実部と虚部をいえ。", options: ["実部: $-\\frac{2}{3}$, 虚部: $\\frac{\\sqrt{5}}{3}$", "実部: $-2$, 虚部: $\\sqrt{5}$", "実部: $-\\frac{2}{3}$, 虚部: $\\frac{\\sqrt{5}}{3}i$", "実部: $\\frac{2}{3}$, 虚部: $-\\frac{\\sqrt{5}}{3}$"], correctAnswer: "実部: $-\\frac{2}{3}$, 虚部: $\\frac{\\sqrt{5}}{3}$", explanation: "分母を分けて $\\frac{-2}{3} + \\frac{\\sqrt{5}}{3}i$ となります。" },
+            { question: "等式 $(x+y)+(x-y)i = 3+i$ を満たす実数 $x, y$ の値を求めよ。", options: ["$x=2, y=1$", "$x=1, y=2$", "$x=3, y=1$", "$x=2, y=-1$"], correctAnswer: "$x=2, y=1$", explanation: "実部と虚部を比較して $x+y=3, x-y=1$。これを解くと $x=2, y=1$ です。" },
+            { question: "等式 $(4-3i)x-(3-2i)y=6-5i$ を満たす実数 $x, y$ を求めよ。", options: ["$x=3, y=2$", "$x=2, y=3$", "$x=-3, y=-2$", "$x=-2, y=-3$"], correctAnswer: "$x=3, y=2$", explanation: "左辺を展開整理し $(4x-3y)+(-3x+2y)i=6-5i$。$4x-3y=6, -3x+2y=-5$ より $x=3, y=2$。" },
+            { question: "等式 $(1+i)(x-yi)=1+3i$ を満たす実数 $x, y$ を求めよ。", options: ["$x=2, y=-1$", "$x=1, y=2$", "$x=-1, y=2$", "$x=2, y=1$"], correctAnswer: "$x=2, y=-1$", explanation: "展開して $(x+y)+(x-y)i = 1+3i$。$x+y=1, x-y=3$ を解いて $x=2, y=-1$。" },
+            { question: "計算せよ: $(2+3i) + (4-i)$", options: ["$6+2i$", "$6+4i$", "$2+2i$", "$6-2i$"], correctAnswer: "$6+2i$", explanation: "$(2+4) + (3-1)i = 6+2i$ です。" },
+            { question: "計算せよ: $(1+2i)(3-i)$", options: ["$5+5i$", "$3-2i$", "$1+5i$", "$5-5i$"], correctAnswer: "$5+5i$", explanation: "$3 - i + 6i - 2i^2 = 3 + 5i + 2 = 5+5i$ です。" },
+            { question: "計算せよ: $\\frac{1+i}{1-i}$", options: ["$i$", "$-i$", "$1$", "$-1$"], correctAnswer: "$i$", explanation: "分母分子に $1+i$ をかけて $\\frac{(1+i)^2}{1^2 - i^2} = \\frac{2i}{2} = i$ です。" },
+            { question: "計算せよ: $(1+i)^3$", options: ["$-2+2i$", "$2-2i$", "$-2-2i$", "$2+2i$"], correctAnswer: "$-2+2i$", explanation: "$1^3 + 3i + 3i^2 + i^3 = 1 + 3i - 3 - i = -2+2i$ です。" },
+            { question: "計算せよ: $\\frac{1-i}{2-i}+\\frac{1+i}{2+i}$", options: ["$\\frac{6}{5}$", "$\\frac{4}{5}$", "$1$", "$\\frac{6}{5} - \\frac{2}{5}i$"], correctAnswer: "$\\frac{6}{5}$", explanation: "通分して $\\frac{(1-i)(2+i)+(1+i)(2-i)}{(2-i)(2+i)} = \\frac{(3-i)+(3+i)}{4+1} = \\frac{6}{5}$。" },
+
+            // ■ 負の数の平方根 (11-15)
+            { question: "$\\sqrt{-5}$ を $i$ を用いて表せ。", options: ["$\\sqrt{5}i$", "$5i$", "$-\\sqrt{5}i$", "$\\sqrt{-5}i$"], correctAnswer: "$\\sqrt{5}i$", explanation: "負の数の平方根は $\\sqrt{-a} = \\sqrt{a}i$ と表します。" },
+            { question: "計算せよ: $\\sqrt{-2}\\sqrt{-3}$", options: ["$-\\sqrt{6}$", "$\\sqrt{6}$", "$\\sqrt{6}i$", "$-\\sqrt{6}i$"], correctAnswer: "$-\\sqrt{6}$", explanation: "$\\sqrt{2}i \\cdot \\sqrt{3}i = \\sqrt{6}i^2 = -\\sqrt{6}$ です。" },
+            { question: "計算せよ: $\\frac{\\sqrt{6}}{\\sqrt{-2}}$", options: ["$-\\sqrt{3}i$", "$\\sqrt{3}i$", "$\\sqrt{3}$", "$-\\sqrt{3}$"], correctAnswer: "$-\\sqrt{3}i$", explanation: "$\\frac{\\sqrt{6}}{\\sqrt{2}i} = \\frac{\\sqrt{3}}{i} = \\frac{\\sqrt{3}i}{i^2} = -\\sqrt{3}i$ です。" },
+            { question: "計算せよ: $(\\sqrt{-2}+\\sqrt{5})(\\sqrt{-24}-\\sqrt{15})$", options: ["$-9\\sqrt{3} + \\sqrt{30}i$", "$9\\sqrt{3} - \\sqrt{30}i$", "$-9\\sqrt{3} - \\sqrt{30}i$", "$9\\sqrt{3} + \\sqrt{30}i$"], correctAnswer: "$-9\\sqrt{3} + \\sqrt{30}i$", explanation: "$(\\sqrt{2}i+\\sqrt{5})(2\\sqrt{6}i-\\sqrt{15})$ を展開して整理します。" },
+            { question: "計算せよ: $i+i^2+i^3+i^4+\\frac{1}{i}$", options: ["$-i$", "$i$", "$1-i$", "$0$"], correctAnswer: "$-i$", explanation: "$i - 1 - i + 1 - i = -i$ となります。" },
+
+            // ■ 2次方程式と判別式 (16-25)
+            { question: "2次方程式 $x^2-2x+5=0$ を解け。", options: ["$x=1 \\pm 2i$", "$x=2 \\pm i$", "$x=-1 \\pm 2i$", "$x=1 \\pm 4i$"], correctAnswer: "$x=1 \\pm 2i$", explanation: "解の公式より $x = \\frac{2 \\pm \\sqrt{4-20}}{2} = 1 \\pm 2i$ です。" },
+            { question: "2次方程式 $x^2-\\sqrt{2}x+1=0$ を解け。", options: ["$x = \\frac{\\sqrt{2} \\pm \\sqrt{2}i}{2}$", "$x = \\frac{-\\sqrt{2} \\pm \\sqrt{2}i}{2}$", "$x = \\frac{\\sqrt{2} \\pm i}{2}$", "$x = \\pm\\sqrt{2}i$"], correctAnswer: "$x = \\frac{\\sqrt{2} \\pm \\sqrt{2}i}{2}$", explanation: "解の公式より $x = \\frac{\\sqrt{2} \\pm \\sqrt{2-4}}{2} = \\frac{\\sqrt{2} \\pm \\sqrt{2}i}{2}$ です。" },
+            { question: "2次方程式 $4(x-1)^2+3=4(1-x)$ を解け。", options: ["$x = \\frac{1 \\pm \\sqrt{2}i}{2}$", "$x = \\frac{-1 \\pm \\sqrt{2}i}{2}$", "$x = \\frac{1 \\pm 2\\sqrt{2}i}{2}$", "$x = \\pm \\frac{\\sqrt{2}}{2}i$"], correctAnswer: "$x = \\frac{1 \\pm \\sqrt{2}i}{2}$", explanation: "整理すると $4x^2-4x+3=0$ となり、解の公式より求まります。" },
+            { question: "2次方程式 $2x^2-3x+2=0$ の解の種類を判別せよ。", options: ["異なる2つの虚数解", "異なる2つの実数解", "重解", "実数解をもたないが虚数解も不明"], correctAnswer: "異なる2つの虚数解", explanation: "判別式 $D = (-3)^2 - 4 \\cdot 2 \\cdot 2 = -7 < 0$ より、異なる2つの虚数解です。" },
+            { question: "2次方程式 $x^2-mx+1=0$ が重解をもつような定数 $m$ の値を求めよ。", options: ["$m = \\pm 2$", "$m = 2$", "$m = 4$", "$m = \\pm 1$"], correctAnswer: "$m = \\pm 2$", explanation: "$D = m^2 - 4 = 0$ より $m = \\pm 2$ です。" },
+            { question: "2次方程式 $x^2+(x-m)^2=3$ が虚数解をもつように、定数$m$の値の範囲を定めよ。", options: ["$m < -\\sqrt{6}, \\sqrt{6} < m$", "$-\\sqrt{6} < m < \\sqrt{6}$", "$m < -6, 6 < m$", "$-6 < m < 6$"], correctAnswer: "$m < -\\sqrt{6}, \\sqrt{6} < m$", explanation: "整理して $2x^2-2mx+m^2-3=0$。$D/4 = m^2-2(m^2-3) = -m^2+6 < 0$ より $m^2 > 6$。" },
+            { question: "2次方程式 $x^2-kx+k+3=0$ が異なる2つの実数解をもつための $k$ の範囲は？", options: ["$k < -2, 6 < k$", "$-2 < k < 6$", "$k < -6, 2 < k$", "$-6 < k < 2$"], correctAnswer: "$k < -2, 6 < k$", explanation: "$D = k^2 - 4(k+3) > 0$。$k^2-4k-12 > 0$ を解いて $k<-2, 6<k$。" },
+            { question: "2次方程式 $3x^2-2x+c=0$ が虚数解をもつときの $c$ の範囲は？", options: ["$c > \\frac{1}{3}$", "$c < \\frac{1}{3}$", "$c > 3$", "$c < 3$"], correctAnswer: "$c > \\frac{1}{3}$", explanation: "$D/4 = 1 - 3c < 0$ より $c > 1/3$。" },
+            { question: "2次方程式 $x^2+4x+m=0$ の解の種類を $m=4$ のとき判別せよ。", options: ["重解", "異なる2つの実数解", "異なる2つの虚数解", "判別不能"], correctAnswer: "重解", explanation: "$m=4$ のとき $(x+2)^2=0$ となるため重解です。" },
+            { question: "2次方程式 $x^2+ax+b=0$ の判別式 $D$ が $D>0$ のとき、グラフとx軸の交点の数は？", options: ["2個", "1個", "0個", "3個"], correctAnswer: "2個", explanation: "異なる2つの実数解をもつため、x軸とは2点で交わります。" },
+
+            // ■ 解と係数の関係 (26-38)
+            { question: "2次方程式 $x^2-4x-3=0$ の2解を $\\alpha, \\beta$ とするとき、$\\alpha+\\beta, \\alpha\\beta$ は？", options: ["和: $4$, 積: $-3$", "和: $-4$, 積: $-3$", "和: $4$, 積: $3$", "和: $-4$, 積: $3$"], correctAnswer: "和: $4$, 積: $-3$", explanation: "解と係数の関係より、和は $-\\frac{-4}{1}=4$、積は $\\frac{-3}{1}=-3$ です。" },
+            { question: "2次方程式 $x^2+3x-5=0$ の2解の和と積を求めよ。", options: ["和: $-3$, 積: $-5$", "和: $3$, 積: $5$", "和: $-3$, 積: $5$", "和: $3$, 積: $-5$"], correctAnswer: "和: $-3$, 積: $-5$", explanation: "和は $-\\frac{3}{1}=-3$、積は $\\frac{-5}{1}=-5$ です。" },
+            { question: "$x^2-4x-3=0$ の解を $\\alpha, \\beta$ とする。$\\alpha^2+\\beta^2$ の値は？", options: ["$22$", "$16$", "$10$", "$19$"], correctAnswer: "$22$", explanation: "$(\\alpha+\\beta)^2 - 2\\alpha\\beta = 4^2 - 2(-3) = 22$ です。" },
+            { question: "$x^2-4x-3=0$ の解を $\\alpha, \\beta$ とする。$(\\alpha+2\\beta)(\\beta+2\\alpha)$ の値は？", options: ["$29$", "$26$", "$31$", "$19$"], correctAnswer: "$29$", explanation: "展開して $2\\alpha^2+5\\alpha\\beta+2\\beta^2 = 2(\\alpha+\\beta)^2+\\alpha\\beta = 2(16)-3 = 29$。" },
+            { question: "$x^2-4x-3=0$ の解を $\\alpha, \\beta$ とする。$\\frac{\\beta^2}{\\alpha}+\\frac{\\alpha^2}{\\beta}$ の値は？", options: ["$-\\frac{100}{3}$", "$\\frac{100}{3}$", "$-\\frac{82}{3}$", "$\\frac{82}{3}$"], correctAnswer: "$-\\frac{100}{3}$", explanation: "$\\frac{\\alpha^3+\\beta^3}{\\alpha\\beta} = \\frac{4^3-3(-3)(4)}{-3} = -\\frac{100}{3}$。" },
+            { question: "$x^2-4x-3=0$ の解を $\\alpha, \\beta$ とする。$\\frac{\\beta}{\\alpha+1}+\\frac{\\alpha}{\\beta+1}$ の値は？", options: ["$13$", "$26$", "$-13$", "$11$"], correctAnswer: "$13$", explanation: "通分し分子は $\\alpha^2+\\beta^2+\\alpha+\\beta=26$、分母は $\\alpha\\beta+\\alpha+\\beta+1=2$。よって13。" },
+            { question: "$x^2-3x-1=0$ の解を $\\alpha, \\beta$ とする。$\\alpha^3+\\beta^3$ の値は？", options: ["$36$", "$18$", "$27$", "$9$"], correctAnswer: "$36$", explanation: "$\\alpha+\\beta=3, \\alpha\\beta=-1$。$3^3 - 3(-1)(3) = 27+9=36$。" },
+            { question: "$x^2-2x+2$ を複素数の範囲で因数分解せよ。", options: ["$(x-1-i)(x-1+i)$", "$(x-2)(x-1)$", "$(x+1-i)(x+1+i)$", "$(x-i)(x+i)$"], correctAnswer: "$(x-1-i)(x-1+i)$", explanation: "解は $1 \\pm i$ なので、$(x-(1+i))(x-(1-i))$ となります。" },
+            { question: "2数 $2+\\sqrt{3}, 2-\\sqrt{3}$ を解とする2次方程式を1つ作れ。", options: ["$x^2-4x+1=0$", "$x^2+4x+1=0$", "$x^2-4x-1=0$", "$x^2-x+4=0$"], correctAnswer: "$x^2-4x+1=0$", explanation: "和は $4$, 積は $1$ なので $x^2-4x+1=0$ です。" },
+            { question: "和が $-2$、積が $5$ となる2つの数を求めよ。", options: ["$-1 \\pm 2i$", "$1 \\pm 2i$", "$-1 \\pm 4i$", "$1 \\pm 4i$"], correctAnswer: "$-1 \\pm 2i$", explanation: "$x^2+2x+5=0$ の解を求めると $-1 \\pm 2i$ となります。" },
+            { question: "2次方程式 $x^2+ax+b=0$ の解の1つが $1+i$ のとき、実数 $a, b$ は？", options: ["$a=-2, b=2$", "$a=2, b=-2$", "$a=-2, b=1$", "$a=1, b=2$"], correctAnswer: "$a=-2, b=2$", explanation: "もう1つの解は $1-i$。和 $2=-a$、積 $2=b$。よって $a=-2, b=2$。" },
+            { question: "方程式 $x^2+kx+k+3=0$ が正の異なる2つの実数解をもつ条件は？", options: ["$-3 < k < -2$", "$k < -3$", "$k > 2$", "存在しない"], correctAnswer: "存在しない", explanation: "和 $-k > 0$ かつ 積 $k+3 > 0$ かつ $D > 0$。これを満たす $k$ は存在しません。" },
+            { question: "方程式 $x^2-kx+2=0$ の2つの解の比が $1:2$ のとき、$k$ の値は？", options: ["$k = \\pm 3$", "$k = 3$", "$k = -3$", "$k = \\pm 2$"], correctAnswer: "$k = \\pm 3$", explanation: "解を $\\alpha, 2\\alpha$ とすると、積 $2\\alpha^2=2$ より $\\alpha=\\pm 1$。和 $3\\alpha=k$ より $k=\\pm 3$。" },
+
+            // ■ 剰余の定理・因数定理 (39-47)
+            { question: "$P(x)=x^3-2x+3$ を $x-2$ で割った余りを求めよ。", options: ["$7$", "$3$", "$11$", "$5$"], correctAnswer: "$7$", explanation: "剰余の定理より $P(2) = 2^3 - 2(2) + 3 = 7$ です。" },
+            { question: "$P(x)=2x^3-3x^2+4x-1$ を $x+1$ で割った余りは？", options: ["$-10$", "$10$", "$-8$", "$-2$"], correctAnswer: "$-10$", explanation: "$P(-1) = -2 - 3 - 4 - 1 = -10$。" },
+            { question: "$x^3-ax+2$ が $x-1$ で割り切れるとき、定数 $a$ の値を求めよ。", options: ["$3$", "$1$", "$2$", "$-3$"], correctAnswer: "$3$", explanation: "因数定理より $P(1) = 1-a+2 = 0$、よって $a=3$ です。" },
+            { question: "多項式 $P(x)$ を $x-1$ で割ると $3$ 余り、$x+2$ で割ると $-3$ 余る。$P(x)$ を $(x-1)(x+2)$ で割った余りは？", options: ["$2x+1$", "$x+2$", "$2x-1$", "$3x$"], correctAnswer: "$2x+1$", explanation: "余りを $ax+b$ と置くと $a+b=3, -2a+b=-3$。これを解いて $a=2, b=1$。" },
+            { question: "$P(x)=4x^3+ax+b$ が $x+1$ で割り切れ、$x-1$ で割ると余り6。$a,b$ は？", options: ["$a=-1, b=3$", "$a=1, b=3$", "$a=-1, b=-3$", "$a=3, b=-1$"], correctAnswer: "$a=-1, b=3$", explanation: "$P(-1)=-4-a+b=0, P(1)=4+a+b=6$。解いて $a=-1, b=3$。" },
+            { question: "因数定理を用いて $x^3-x^2-x-2$ を因数分解せよ。", options: ["$(x-2)(x^2+x+1)$", "$(x+1)(x^2-2x-2)$", "$(x-1)(x^2+x+2)$", "$(x-2)(x^2-x+1)$"], correctAnswer: "$(x-2)(x^2+x+1)$", explanation: "$P(2)=0$ より $x-2$ を因数にもちます。" },
+            { question: "$2x^3+x^2-5x+2$ を因数分解せよ。", options: ["$(x-1)(x+2)(2x-1)$", "$(x+1)(x-2)(2x+1)$", "$(x-1)(x-2)(2x+1)$", "$(x+1)(x+2)(2x-1)$"], correctAnswer: "$(x-1)(x+2)(2x-1)$", explanation: "$P(1)=0$。組み立て除法などから $(x-1)(2x^2+3x-2)$ をさらに分解。" },
+            { question: "$x^3-3x-2$ を因数分解せよ。", options: ["$(x+1)^2(x-2)$", "$(x-1)^2(x+2)$", "$(x+1)(x-1)(x-2)$", "$(x-1)(x^2+x-2)$"], correctAnswer: "$(x+1)^2(x-2)$", explanation: "$P(-1)=0$。分解すると $(x+1)(x^2-x-2) = (x+1)^2(x-2)$。" },
+            { question: "多項式 $P(x)$ を $x^2-1$ で割ると $x+2$ 余る。$P(x)$ を $x-1$ で割った余りは？", options: ["$3$", "$1$", "$-1$", "$0$"], correctAnswer: "$3$", explanation: "$P(x)=(x^2-1)Q(x)+x+2$ より $P(1) = 1+2 = 3$。" },
+
+            // ■ 高次方程式 (48-59)
+            { question: "3次方程式 $x^3=8$ を複素数の範囲で解け。", options: ["$x = 2, -1 \\pm \\sqrt{3}i$", "$x = 2$", "$x = 2, 1 \\pm \\sqrt{3}i$", "$x = 2, -1 \\pm 3i$"], correctAnswer: "$x = 2, -1 \\pm \\sqrt{3}i$", explanation: "$x^3-8 = (x-2)(x^2+2x+4)=0$ から求めます。" },
+            { question: "方程式 $x^4-5x^2+4=0$ を解け。", options: ["$x = \\pm 1, \\pm 2$", "$x = \\pm 1, \\pm 4$", "$x = \\pm i, \\pm 2i$", "$x = 1, 2$"], correctAnswer: "$x = \\pm 1, \\pm 2$", explanation: "$(x^2-1)(x^2-4)=0$ より $x^2=1, 4$。" },
+            { question: "方程式 $x^4+7x^2+12=0$ を解け。", options: ["$x = \\pm\\sqrt{3}i, \\pm 2i$", "$x = \\pm 3i, \\pm 4i$", "$x = \\pm\\sqrt{3}, \\pm 2$", "$x = \\pm 3, \\pm 4$"], correctAnswer: "$x = \\pm\\sqrt{3}i, \\pm 2i$", explanation: "$(x^2+3)(x^2+4)=0$ より $x^2=-3, -4$。" },
+            { question: "方程式 $2x^3+3x^2-5x-6=0$ を解け。", options: ["$x = -1, \\frac{3}{2}, -2$", "$x = 1, -\\frac{3}{2}, 2$", "$x = -1, -\\frac{3}{2}, 2$", "$x = 1, \\frac{3}{2}, -2$"], correctAnswer: "$x = -1, \\frac{3}{2}, -2$", explanation: "$(x+1)(2x-3)(x+2)=0$ と因数分解できます。" },
+            { question: "1の3乗根のうち、虚数であるものの1つを $\\omega$ とするとき、$\\omega^2+\\omega+1$ の値は？", options: ["$0$", "$1$", "$-1$", "$\\omega$"], correctAnswer: "$0$", explanation: "$\\omega$ は $x^2+x+1=0$ の解なので、代入して $0$ になります。" },
+            { question: "$\\omega$ について $\\omega^3$ の値は？", options: ["$1$", "$-1$", "$0$", "$\\omega$"], correctAnswer: "$1$", explanation: "$\\omega$ は「1の3乗根」なので、3乗すると必ず $1$ になります。" },
+            { question: "$\\omega$ について $\\omega^{10} + \\omega^5 + 1$ の値を求めよ。", options: ["$0$", "$1$", "$3$", "$\\omega$"], correctAnswer: "$0$", explanation: "$\\omega^3=1$ より $\\omega^{10}=\\omega, \\omega^5=\\omega^2$。よって $\\omega+\\omega^2+1=0$。" },
+            { question: "3次方程式 $x^3-3x^2+x+2=0$ の3解 $\\alpha, \\beta, \\gamma$ について、$\\alpha^2+\\beta^2+\\gamma^2$ の値は？", options: ["$7$", "$9$", "$5$", "$11$"], correctAnswer: "$7$", explanation: "和が3、2つずつの積の和が1。$3^2 - 2(1) = 7$。" },
+            { question: "3次方程式 $x^3+3x^2+4=0$ の3解 $\\alpha, \\beta, \\gamma$ について、$\\alpha^2+\\beta^2+\\gamma^2$ の値は？", options: ["$9$", "$1$", "$-9$", "$-1$"], correctAnswer: "$9$", explanation: "和が-3、2つずつの積の和が0。$(-3)^2 - 2(0) = 9$。" },
+            { question: "3次方程式 $x^3+3x^2+4=0$ について、$(\\alpha+1)(\\beta+1)(\\gamma+1)$ の値は？", options: ["$-6$", "$6$", "$-4$", "$4$"], correctAnswer: "$-6$", explanation: "展開して係数を代入。$-4 + 0 - 3 + 1 = -6$。" },
+            { question: "実数係数の3次方程式 $x^3+ax^2+bx-10=0$ の1つの解が $2+i$ のとき、$a,b$は？", options: ["$a=-2, b=1$", "$a=2, b=-1$", "$a=1, b=-2$", "$a=-1, b=2$"], correctAnswer: "$a=-2, b=1$", explanation: "共役な $2-i$ も解。残りの実数解を $c$ とし解と係数の関係から導きます。" },
+            { question: "$x(12-2x)(18-2x)=160$ を解き、深さ $x \\ge 2$ かつ $12-2x>0$ を満たす値を求めよ。", options: ["$x=4$", "$x=2$", "$x=1$", "$x=6$"], correctAnswer: "$x=4$", explanation: "整理し $(x-1)(x-4)(x-10)=0$。条件 $2 \\le x < 6$ を満たすのは $4$ のみ。" }
+        ];
+
+        // 各問題にユニークなIDを付与
+        quizData.forEach((q, i) => q.id = "p" + (i + 1));
+
+        // --- アプリケーションの状態 ---
+        const SESSION_COUNT = 10;
+        let sessionList = [];
+        let mistakedList = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let selected = null;
+        let currentOptions = null;
+        let isRetryMode = false;
+
+        const getMastered = () => JSON.parse(localStorage.getItem('math_mastered_full') || '[]');
+        const saveMastered = (id) => {
+            const current = getMastered();
+            if (!current.includes(id)) {
+                current.push(id);
+                localStorage.setItem('math_mastered_full', JSON.stringify(current));
+            }
+        };
+
+        const app = document.getElementById('app');
+
+        function shuffle(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        // --- 描画ロジック ---
+        function renderStart() {
+            const mastered = getMastered();
+            const unmastered = quizData.filter(q => !mastered.includes(q.id));
+            
+            app.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-xl p-10 text-center fade-in border border-slate-200">
+                    <div class="inline-block p-4 bg-indigo-50 rounded-2xl mb-6">
+                        <svg class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </div>
+                    <h1 class="text-3xl font-extrabold text-slate-800 mb-2 tracking-tight">複素数と方程式 全章網羅マスター</h1>
+                    <p class="text-slate-500 mb-8 font-medium">教科書の全59問完全収録！ランダムに10問出題されます。</p>
+                    
+                    <div class="bg-slate-50 rounded-2xl p-6 mb-8 inline-block w-full max-w-sm border border-slate-100">
+                        <p class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">マスター達成度</p>
+                        <div class="flex items-end justify-center gap-2">
+                            <span class="text-4xl font-black text-indigo-600">${mastered.length}</span>
+                            <span class="text-slate-400 font-bold mb-1">/ ${quizData.length} 問クリア</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full mt-4 overflow-hidden shadow-inner">
+                            <div class="bg-gradient-to-r from-indigo-400 to-indigo-600 h-full transition-all duration-1000 ease-out" style="width:${(mastered.length/quizData.length)*100}%"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="startSession()" class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all transform hover:-translate-y-1 text-lg">
+                        ${unmastered.length > 0 ? 'ランダム10問に挑戦する' : '🎉 全問クリア！記録をリセットして最初から'}
+                    </button>
+                </div>
+            `;
+        }
+
+        window.startSession = function() {
+            const mastered = getMastered();
+            let pool = quizData.filter(q => !mastered.includes(q.id));
+            
+            if (pool.length === 0) {
+                localStorage.removeItem('math_mastered_full');
+                pool = [...quizData];
+            }
+
+            sessionList = shuffle(pool).slice(0, SESSION_COUNT);
+            mistakedList = [];
+            currentIndex = 0;
+            correctCount = 0;
+            isRetryMode = false;
+            renderQuestion();
+        };
+
+        window.startRetry = function() {
+            sessionList = [...mistakedList];
+            mistakedList = [];
+            currentIndex = 0;
+            correctCount = 0;
+            isRetryMode = true;
+            renderQuestion();
+        };
+
+        function renderQuestion() {
+            const q = sessionList[currentIndex];
+            if (!currentOptions) currentOptions = shuffle(q.options);
+            
+            const answered = selected !== null;
+
+            app.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-xl p-8 border border-slate-100 fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="px-4 py-1.5 bg-slate-100 rounded-full text-xs font-bold ${isRetryMode ? 'text-red-500' : 'text-slate-500'} tracking-wider">
+                            ${isRetryMode ? '🔄 解き直し' : '📝 SESSION'} ${currentIndex + 1} / ${sessionList.length}
+                        </span>
+                        <span class="text-indigo-600 font-bold text-sm bg-indigo-50 px-3 py-1 rounded-lg">正解: ${correctCount}</span>
+                    </div>
+
+                    <div class="mb-8 p-5 bg-slate-50 rounded-2xl border-l-4 border-indigo-500 shadow-sm">
+                        <div class="math-text text-slate-800 font-medium">${q.question}</div>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${currentOptions.map((opt, i) => {
+                            let style = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 hover:shadow-md cursor-pointer";
+                            if (answered) {
+                                if (opt === q.correctAnswer) style = "border-green-500 bg-green-50 text-green-800 font-bold shadow-sm";
+                                else if (opt === selected) style = "border-red-400 bg-red-50 text-red-800";
+                                else style = "border-slate-100 opacity-40";
+                            }
+                            return `<button onclick="handleSelect('${opt.replace(/'/g, "\\'")}')" ${answered ? 'disabled' : ''} class="w-full text-left p-5 rounded-2xl border-2 transition-all duration-200 text-lg math-text ${style}">${opt}</button>`;
+                        }).join('')}
+                    </div>
+
+                    ${answered ? `
+                        <div class="mt-8 p-6 bg-slate-50 rounded-2xl border border-slate-200 fade-in shadow-inner">
+                            <h4 class="font-bold text-slate-400 text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                解説
+                            </h4>
+                            <div class="text-slate-700 mb-6 math-text bg-white p-4 rounded-xl border border-slate-100">${q.explanation}</div>
+                            <button onclick="handleNext()" class="w-full bg-slate-800 text-white font-bold py-4 rounded-xl hover:bg-slate-900 transition-all shadow-md text-lg transform hover:-translate-y-0.5">
+                                ${currentIndex < sessionList.length - 1 ? '次の問題へ進む' : '結果を見る'}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            if (window.MathJax) MathJax.typesetPromise([app]);
+        }
+
+        window.handleSelect = function(val) {
+            selected = val;
+            const q = sessionList[currentIndex];
+            if (val === q.correctAnswer) {
+                correctCount++;
+                if (!isRetryMode) saveMastered(q.id); // 初回正解時のみマスターに登録
+            } else {
+                if (!mistakedList.find(mq => mq.id === q.id)) mistakedList.push(q);
+            }
+            renderQuestion();
+        };
+
+        window.handleNext = function() {
+            currentIndex++;
+            selected = null;
+            currentOptions = null;
+            if (currentIndex < sessionList.length) {
+                renderQuestion();
+            } else {
+                renderResult();
+            }
+        };
+
+        function renderResult() {
+            const mastered = getMastered();
+            const isPerfect = correctCount === sessionList.length;
+
+            app.innerHTML = `
+                <div class="bg-white rounded-3xl shadow-xl p-10 text-center fade-in border border-slate-200">
+                    <div class="text-6xl mb-4 ${isPerfect ? 'text-yellow-400' : 'text-blue-500'} drop-shadow-md">
+                        ${isPerfect ? '🏆' : '👏'}
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-slate-800 mb-8">セッション結果</h2>
+                    
+                    <div class="flex flex-col sm:flex-row justify-center gap-4 mb-10">
+                        <div class="p-6 bg-indigo-50 rounded-3xl sm:w-1/2 border border-indigo-100">
+                            <p class="text-indigo-400 text-xs font-bold uppercase mb-2 tracking-wider">今回の正解数</p>
+                            <p class="text-5xl font-black text-indigo-600">${correctCount} <span class="text-2xl text-indigo-300">/ ${sessionList.length}</span></p>
+                        </div>
+                        <div class="p-6 bg-slate-50 rounded-3xl sm:w-1/2 border border-slate-100">
+                            <p class="text-slate-400 text-xs font-bold uppercase mb-2 tracking-wider">全体のマスター数</p>
+                            <p class="text-5xl font-black text-slate-700">${mastered.length} <span class="text-2xl text-slate-300">/ ${quizData.length}</span></p>
+                        </div>
+                    </div>
+
+                    ${mistakedList.length > 0 ? `
+                        <div class="mb-10 text-left p-6 bg-red-50 rounded-2xl border border-red-100 shadow-sm">
+                            <h3 class="font-bold text-red-800 mb-4 flex items-center gap-2 text-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                解き直しリスト (${mistakedList.length}問)
+                            </h3>
+                            <div class="space-y-3 max-h-60 overflow-y-auto pr-2">
+                                ${mistakedList.map(q => `<div class="p-4 bg-white rounded-xl border border-red-200 text-sm text-slate-700 math-text shadow-sm">${q.question}</div>`).join('')}
+                            </div>
+                            <button onclick="startRetry()" class="w-full mt-6 bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-xl transition-all shadow-md text-lg transform hover:-translate-y-1">
+                                間違えた問題を今すぐ解き直す
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="mb-10 p-6 bg-green-50 rounded-2xl border border-green-200 text-green-700 font-bold text-lg shadow-sm">
+                            素晴らしい！今回の問題はすべてマスターしました。
+                        </div>
+                    `}
+
+                    <button onclick="renderStart()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-4 rounded-xl transition-all text-lg">
+                        タイトルへ戻る
+                    </button>
+                </div>
+            `;
+            if (window.MathJax) MathJax.typesetPromise([app]);
+        }
+
+        // --- 初期化 ---
+        document.addEventListener('DOMContentLoaded', renderStart);
+    </script>
+</body>
+</html>
